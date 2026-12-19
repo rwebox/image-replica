@@ -16,7 +16,7 @@ Goal: from any uploaded image, produce a NEW image with the same look but differ
 
 ## Workflow
 1. Measure: `python3 analyze.py <reference>` gives the style fingerprint (luma, contrast, black/white point, saturation, warm/cool, grain, sharpness, vignette, palette).
-2. Extract: send the reference to a vision model with Stage 1 of `prompt.md`. The output is STYLE_JSON, STYLE_PROMPT and NEGATIVE_PROMPT, containing no subject nouns. Check the text against the measured numbers and fix mismatches, such as a text that says "soft matte" for a deep-black, high-contrast image.
+2. Extract: send the reference to a vision model with Stage 1 of `prompt.md` (paste the measured numbers as evidence). The output is one style paragraph (STYLE_PROMPT) plus an "Avoid:" line (NEGATIVE_PROMPT), with no subject nouns, no layout and no unsupported claims. Check the text against the measured numbers and fix mismatches, such as a text that says "soft matte" for a deep-black, high-contrast image.
 3. Choose the new content: use the user's subject, or a neutral one if none is given. Pick a composition that clearly differs from the reference.
 4. Generate: use the Stage 2 template with text only.
 5. Verify: `python3 analyze.py --compare <reference> <generated>` must show style PASS (within tolerance) and duplicate check PASS. Then compare visually (grain, colour cast, haze). Fix only the failing field in STYLE_PROMPT and regenerate. Do not deliver a failing image.
@@ -27,6 +27,7 @@ Goal: from any uploaded image, produce a NEW image with the same look but differ
 - The compare output
 
 ## Files
-- `prompt.md` general prompt (Stage 1 extraction, Stage 2 generation)
+- `prompt.md` general prompt (Stage 1 extraction, Stage 2 generation, Stage 3 verify)
+- `prompt-replica-mode.md` separate prompt for same-subject, same-layout copies (not part of the style flow)
 - `template.md` the 8-group style breakdown
 - `analyze.py` style fingerprint, style-match and duplicate check (Pillow + numpy)
